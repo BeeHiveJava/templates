@@ -41,6 +41,7 @@ jobs:
           key: vite-task|${{ runner.os }}|${{ github.sha }}
           restore-keys: vite-task|${{ runner.os }}|
       - run: vp run lint
+      - run: vp run typecheck
       - run: vp run test
       - run: vp run build
       - name: Run vp run deploy
