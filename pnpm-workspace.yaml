@@ -5,8 +5,8 @@ packages:
 catalog:
   "@beehivejava/config": github:beehivejava/templates#path:/packages/config
   typescript: 7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
-  vite-plus: 1.11.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
 
 # Route every Vite consumer (frameworks, plugins) through the Vite+ core
 overrides:
