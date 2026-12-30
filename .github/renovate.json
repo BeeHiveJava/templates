@@ -16,6 +16,13 @@
       "matchUpdateTypes": ["minor", "patch"]
     },
     {
+      "description": "Patch releases get their own PR and merge themselves once CI is green.",
+      "groupName": "{{datasource}} patch dependencies",
+      "groupSlug": "{{datasource}}-patch",
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
       "description": "vite-plus pins its own core; core uses Vite-aligned versions, so its bumps look major while vite-plus bumps are minor. Keep them in one PR.",
       "groupName": "vite-plus",
       "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core"],
