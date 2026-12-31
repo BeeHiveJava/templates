@@ -28,9 +28,9 @@ mkdir -p /tmp/test && cd /tmp/test && TEMPLATE=/workspaces/templates bash /works
 import { defineConfig } from "@beehivejava/config/vite";
 
 export default defineConfig({
-    fmt: { printWidth: 120 },
-    lint: { rules: { "unicorn/no-null": "off" } },
-    run: { tasks: { lint: "vp run codegen && vp check" } }
+  fmt: { printWidth: 100 },
+  lint: { rules: { "unicorn/no-null": "off" } },
+  run: { tasks: { lint: "vp run codegen && vp check" } }
 });
 ```
 

@@ -7,7 +7,10 @@ describe("defineConfig", () => {
   });
 
   it("merges plain objects key by key", () => {
-    const config = defineConfig({ fmt: { semi: false }, lint: { rules: { "no-console": "off" } } });
+    const config = defineConfig({
+      fmt: { semi: false },
+      lint: { rules: { "no-console": "off" } }
+    });
 
     expect(config.fmt).toStrictEqual({ ...fmt, semi: false });
     expect(config.lint?.rules?.["no-console"]).toBe("off");
@@ -28,14 +31,19 @@ describe("defineConfig", () => {
   });
 
   it("adds what the shared config lacks", () => {
-    const config = defineConfig({ run: { tasks: { barrels: "vp run codegen" } } });
+    const config = defineConfig({
+      run: { tasks: { barrels: "vp run codegen" } }
+    });
 
     expect(config.run?.tasks?.barrels).toBe("vp run codegen");
     expect(config.run?.tasks?.test).toBe(tasks.test);
   });
 
   it("puts lint overrides after the shared ones", () => {
-    const override = { files: ["scripts/**"], rules: { "no-console": "off" as const } };
+    const override = {
+      files: ["scripts/**"],
+      rules: { "no-console": "off" as const }
+    };
 
     const config = defineConfig({ lint: { overrides: [override] } });
 
@@ -43,8 +51,8 @@ describe("defineConfig", () => {
   });
 
   it("leaves the shared config untouched", () => {
-    defineConfig({ fmt: { printWidth: 80 } });
+    defineConfig({ fmt: { printWidth: 100 } });
 
-    expect(fmt.printWidth).toBe(120);
+    expect(fmt.printWidth).toBe(160);
   });
 });

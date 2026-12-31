@@ -1,16 +1,13 @@
 /** @import { ViteUserConfig } from "vite-plus" */
-/** @import { OxfmtConfig } from "vite-plus/fmt" */
 /** @import { OxlintConfig } from "vite-plus/lint" */
 
+import oxfmt from "ultracite/oxfmt";
 import core from "ultracite/oxlint/core";
 import vitest from "ultracite/oxlint/vitest";
 import vue from "ultracite/oxlint/vue";
 
-/** @type {OxfmtConfig} */
-export const fmt = {
-  printWidth: 120,
-  trailingComma: "none"
-};
+/** Ultracite's formatting, with wider lines and no trailing commas. */
+export const fmt = { ...oxfmt, printWidth: 160, trailingComma: "none" };
 
 /**
  * Ultracite's strict presets, set up as its own Vite+ setup does.
@@ -79,8 +76,7 @@ export const tasks = {
  * @param {unknown} value - What to look at.
  * @returns {value is Record<string, unknown>} True for an object literal.
  */
-const isPlainObject = (value) =>
-  typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
+const isPlainObject = (value) => typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 
 /**
  * Plain objects are merged key by key, everything else (arrays, strings,
