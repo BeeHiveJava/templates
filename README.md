@@ -34,26 +34,7 @@ export default defineConfig({
 });
 ```
 
-A lint rule is an array, so setting one replaces its shared options. `addToRules` adds to them instead:
-
-```ts
-import { addToRules, defineConfig } from "@beehivejava/config/vite";
-
-export default defineConfig({
-    lint: {
-        overrides: [
-            {
-                files: ["platform/**"],
-                rules: addToRules({
-                    "no-restricted-imports": {
-                        patterns: [{ group: ["@app/feature"], message: "Not from the platform." }]
-                    }
-                })
-            }
-        ]
-    }
-});
-```
+The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai), so its updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
 
 ## Commit hooks
 
