@@ -9,9 +9,6 @@
       "default": "./vite.js"
     }
   },
-  "scripts": {
-    "test": "vp test run"
-  },
   "dependencies": {
     "ultracite": "8.4.3"
   },
