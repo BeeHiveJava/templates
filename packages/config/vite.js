@@ -26,8 +26,11 @@ export const lint = {
     "no-unused-vars": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
     "no-redeclare": "off",
-    // Covered by the type-aware typescript/require-await
+    // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
+    "typescript/require-await": "off",
+    // A file imports what it uses from where it is declared, so small files have many imports
+    "import/max-dependencies": "off",
     // The types check what a callback is passed
     "unicorn/no-array-callback-reference": "off",
     // Unworkable with library types, which are rarely deeply readonly
