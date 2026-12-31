@@ -22,7 +22,7 @@ mkdir -p /tmp/test && cd /tmp/test && TEMPLATE=/workspaces/templates bash /works
 
 ## Extend the config
 
-`defineConfig` merges plain objects key by key; anything else (a string, an array) replaces what it overrides:
+`defineConfig` merges plain objects key by key and puts `lint.overrides` after the shared ones; anything else (a string, an array) replaces what it overrides:
 
 ```ts
 import { defineConfig } from "@beehivejava/config/vite";
@@ -31,6 +31,27 @@ export default defineConfig({
     fmt: { printWidth: 120 },
     lint: { rules: { "max-params": ["error", { max: 4 }] } },
     run: { tasks: { lint: "vp run codegen && vp check" } }
+});
+```
+
+A lint rule is an array, so setting one replaces its shared options. `addToRules` adds to them instead:
+
+```ts
+import { addToRules, defineConfig } from "@beehivejava/config/vite";
+
+export default defineConfig({
+    lint: {
+        overrides: [
+            {
+                files: ["platform/**"],
+                rules: addToRules({
+                    "no-restricted-imports": {
+                        patterns: [{ group: ["@app/feature"], message: "Not from the platform." }]
+                    }
+                })
+            }
+        ]
+    }
 });
 ```
 

@@ -193,10 +193,43 @@ function merge(base, override) {
 }
 
 /**
+ * @param {Record<string, Record<string, unknown>>} additions
+ * @returns {NonNullable<OxlintConfig["rules"]>}
+ */
+export function addToRules(additions) {
+  /** @type {NonNullable<OxlintConfig["rules"]>} */
+  const rules = {};
+  for (const [name, options] of Object.entries(additions)) {
+    const rule = lint.rules?.[name] ?? "error";
+    const [severity, shared] = Array.isArray(rule) ? rule : [rule];
+    rules[name] = [severity, isPlainObject(shared) ? append(shared, options) : options];
+  }
+  return rules;
+}
+
+/**
+ * Lists are put after the one in `base`, anything else replaces what it overrides.
+ *
+ * @param {Record<string, unknown>} base
+ * @param {Record<string, unknown>} extra
+ * @returns {Record<string, unknown>}
+ */
+function append(base, extra) {
+  const appended = { ...base };
+  for (const [key, value] of Object.entries(extra)) {
+    const existing = appended[key];
+    appended[key] = Array.isArray(existing) ? existing.concat(value) : value;
+  }
+  return appended;
+}
+
+/**
  * @param {ViteUserConfig} [config]
  * @returns {ViteUserConfig}
  */
 export function defineConfig(config = {}) {
+  const overrides = [...(lint.overrides ?? []), ...(config.lint?.overrides ?? [])];
+  const merged = merge({ fmt, lint, staged, run: { tasks } }, config);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion, no-inline-comments -- a JSDoc cast: merging two configs yields a config
-  return /** @type {ViteUserConfig} */ (merge({ fmt, lint, staged, run: { tasks } }, config));
+  return /** @type {ViteUserConfig} */ (merge(merged, { lint: { overrides } }));
 }
