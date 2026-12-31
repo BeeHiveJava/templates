@@ -26,8 +26,6 @@ export const lint = {
     typeCheck: true
   },
   rules: {
-    // A file is named after what it exports
-    "unicorn/filename-case": ["error", { cases: { camelCase: true, pascalCase: true } }],
     // A method that an interface or a base class asks for may not need `this`
     "class-methods-use-this": ["error", { ignoreClassesWithImplements: "all", ignoreOverrideMethods: true }],
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
