@@ -5,9 +5,7 @@ import type { OxlintConfig } from "vite-plus/lint";
 export declare const fmt: OxfmtConfig;
 export declare const lint: OxlintConfig;
 export declare const staged: NonNullable<ViteUserConfig["staged"]>;
-export declare const tasks: NonNullable<
-  NonNullable<ViteUserConfig["run"]>["tasks"]
->;
+export declare const tasks: NonNullable<NonNullable<ViteUserConfig["run"]>["tasks"]>;
 
 /**
  * The shared Vite+ config, extended with `config`: plain objects are merged

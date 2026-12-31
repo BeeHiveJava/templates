@@ -6,7 +6,8 @@ import core from "ultracite/oxlint/core";
 import vitest from "ultracite/oxlint/vitest";
 import vue from "ultracite/oxlint/vue";
 
-export const fmt = oxfmt;
+/** Ultracite's formatting, with wider lines and no trailing commas. */
+export const fmt = { ...oxfmt, printWidth: 160, trailingComma: "none" };
 
 /**
  * Ultracite's strict presets, set up as its own Vite+ setup does.
@@ -19,20 +20,17 @@ export const lint = {
   ignorePatterns: core.ignorePatterns,
   options: {
     typeAware: true,
-    typeCheck: true,
+    typeCheck: true
   },
   rules: {
     // A method that an interface or a base class asks for may not need `this`
-    "class-methods-use-this": [
-      "error",
-      { ignoreClassesWithImplements: "all", ignoreOverrideMethods: true },
-    ],
+    "class-methods-use-this": ["error", { ignoreClassesWithImplements: "all", ignoreOverrideMethods: true }],
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
     "no-redeclare": "off",
     // Flags of an API combine bit by bit, and typescript/no-unsafe-enum-assignment refuses the number any helper returns
-    "no-bitwise": "off",
+    "no-bitwise": "off"
   },
   overrides: [
     {
@@ -40,15 +38,15 @@ export const lint = {
       plugins: ["vitest"],
       rules: {
         // Vitest takes only a function or a class as a title, the rule asks for any import
-        "vitest/prefer-describe-function-title": "off",
-      },
-    },
-  ],
+        "vitest/prefer-describe-function-title": "off"
+      }
+    }
+  ]
 };
 
 /** @type {NonNullable<ViteUserConfig["staged"]>} */
 export const staged = {
-  "*": "vp check --fix",
+  "*": "vp check --fix"
 };
 
 /** @type {NonNullable<NonNullable<ViteUserConfig["run"]>["tasks"]>} */
@@ -59,17 +57,17 @@ export const tasks = {
   build: "vp run -F '!.' --cache build",
   dev: {
     command: "vp run -F '!.' --parallel dev",
-    cache: false,
+    cache: false
   },
   // dependsOn: ["build"] expands the build twice, so chain it instead
   preview: {
     command: "vp run build && vp run -F '!.' preview",
-    cache: false,
+    cache: false
   },
   deploy: {
     command: "vp run build && vp run -F '!.' deploy",
-    cache: false,
-  },
+    cache: false
+  }
 };
 
 /**
@@ -78,10 +76,7 @@ export const tasks = {
  * @param {unknown} value - What to look at.
  * @returns {value is Record<string, unknown>} True for an object literal.
  */
-const isPlainObject = (value) =>
-  typeof value === "object" &&
-  value !== null &&
-  Object.getPrototypeOf(value) === Object.prototype;
+const isPlainObject = (value) => typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 
 /**
  * Plain objects are merged key by key, everything else (arrays, strings,
@@ -112,10 +107,7 @@ const merge = (base, override) => {
  * @returns {ViteUserConfig} The merged config.
  */
 export const defineConfig = (config = {}) => {
-  const overrides = [
-    ...(lint.overrides ?? []),
-    ...(config.lint?.overrides ?? []),
-  ];
+  const overrides = [...(lint.overrides ?? []), ...(config.lint?.overrides ?? [])];
   const merged = merge({ fmt, lint, staged, run: { tasks } }, config);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion, no-inline-comments -- a JSDoc cast: merging two configs yields a config
   return /** @type {ViteUserConfig} */ (merge(merged, { lint: { overrides } }));

@@ -30,7 +30,7 @@ import { defineConfig } from "@beehivejava/config/vite";
 export default defineConfig({
   fmt: { printWidth: 100 },
   lint: { rules: { "unicorn/no-null": "off" } },
-  run: { tasks: { lint: "vp run codegen && vp check" } },
+  run: { tasks: { lint: "vp run codegen && vp check" } }
 });
 ```
 
