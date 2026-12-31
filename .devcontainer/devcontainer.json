@@ -9,7 +9,11 @@
   },
   "customizations": {
     "vscode": {
-      "extensions": ["EditorConfig.EditorConfig", "redhat.vscode-yaml", "VoidZero.vite-plus-extension-pack"],
+      "extensions": [
+        "EditorConfig.EditorConfig",
+        "redhat.vscode-yaml",
+        "VoidZero.vite-plus-extension-pack"
+      ],
       "settings": {
         "editor.defaultFormatter": "oxc.oxc-vscode",
         "[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
