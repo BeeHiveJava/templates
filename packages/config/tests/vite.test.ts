@@ -1,4 +1,4 @@
-import { defineConfig, fmt, lint, staged, tasks } from "@beehivejava/config/vite";
+import { addToRules, defineConfig, fmt, lint, staged, tasks } from "@beehivejava/config/vite";
 import { describe, expect, it } from "vite-plus/test";
 
 describe("defineConfig", () => {
@@ -33,9 +33,51 @@ describe("defineConfig", () => {
     expect(config.run?.tasks?.["test"]).toBe(tasks["test"]);
   });
 
+  it("puts lint overrides after the shared ones", () => {
+    const override = { files: ["scripts/**"], rules: { "no-console": "off" as const } };
+
+    const config = defineConfig({ lint: { overrides: [override] } });
+
+    expect(config.lint?.overrides).toStrictEqual([
+      { files: ["**/*.test.*", "**/tests/**"], rules: { "max-lines-per-function": "off" } },
+      override
+    ]);
+  });
+
   it("leaves the shared config untouched", () => {
     defineConfig({ fmt: { printWidth: 80 } });
 
     expect(fmt.printWidth).toBe(120);
+  });
+});
+
+describe("addToRules", () => {
+  const relative = {
+    group: ["../**", "./*/**"],
+    message: "Only a file in the same folder is imported relatively: ./File.ts."
+  };
+  const pattern = { group: ["@app/feature"], message: "Not from here." };
+
+  it("adds to the lists of a shared rule", () => {
+    const rules = addToRules({ "no-restricted-imports": { patterns: [pattern] } });
+
+    expect(lint.rules?.["no-restricted-imports"]).toStrictEqual(["error", { patterns: [relative] }]);
+    expect(rules).toStrictEqual({ "no-restricted-imports": ["error", { patterns: [relative, pattern] }] });
+  });
+
+  it("replaces an option that is not a list", () => {
+    expect(addToRules({ "max-params": { max: 2 } })).toStrictEqual({ "max-params": ["error", { max: 2 }] });
+  });
+
+  it("turns on a rule the shared config lacks", () => {
+    expect(addToRules({ "max-depth": { max: 2 } })).toStrictEqual({ "max-depth": ["error", { max: 2 }] });
+  });
+
+  it("leaves the shared rule untouched", () => {
+    const before = structuredClone(lint.rules);
+
+    addToRules({ "no-restricted-imports": { patterns: [pattern] } });
+
+    expect(lint.rules).toStrictEqual(before);
   });
 });
