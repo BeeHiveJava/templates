@@ -52,8 +52,7 @@ export const staged = {
 /** @type {NonNullable<NonNullable<ViteUserConfig["run"]>["tasks"]>} */
 export const tasks = {
   lint: "vp check",
-  typecheck: "vp run -F '!.' --cache typecheck",
-  test: "vp run -F '!.' --cache test",
+  test: "vp test",
   build: "vp run -F '!.' --cache build",
   dev: {
     command: "vp run -F '!.' --parallel dev",
