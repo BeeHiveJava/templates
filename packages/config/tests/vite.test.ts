@@ -11,7 +11,7 @@ describe("defineConfig", () => {
 
     expect(config.fmt).toStrictEqual({ ...fmt, semi: false });
     expect(config.lint?.rules?.["no-console"]).toBe("off");
-    expect(config.lint?.rules?.["max-params"]).toStrictEqual(["error", { max: 4 }]);
+    expect(config.lint?.rules?.["require-await"]).toBe("off");
     expect(config.lint?.extends).toStrictEqual(lint.extends);
     expect(config.lint?.options).toStrictEqual(lint.options);
   });

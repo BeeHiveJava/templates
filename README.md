@@ -29,7 +29,7 @@ import { defineConfig } from "@beehivejava/config/vite";
 
 export default defineConfig({
     fmt: { printWidth: 120 },
-    lint: { rules: { "max-params": ["error", { max: 4 }] } },
+    lint: { rules: { "unicorn/no-null": "off" } },
     run: { tasks: { lint: "vp run codegen && vp check" } }
 });
 ```
