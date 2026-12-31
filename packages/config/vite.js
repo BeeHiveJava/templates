@@ -33,7 +33,9 @@ export const lint = {
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
-    "no-redeclare": "off"
+    "no-redeclare": "off",
+    // Flags of an API combine bit by bit, and typescript/no-unsafe-enum-assignment refuses the number any helper returns
+    "no-bitwise": "off"
   },
   overrides: [
     {
