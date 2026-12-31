@@ -67,7 +67,7 @@ export const lint = {
     "typescript/use-unknown-in-catch-callback-variable": "error",
 
     // Code
-    curly: "error",
+    curly: ["error", "multi-line"],
     "default-param-last": "error",
     eqeqeq: "error",
     "logical-assignment-operators": "error",
