@@ -30,13 +30,13 @@ import { defineConfig } from "@beehivejava/config/vite";
 export default defineConfig({
   fmt: { printWidth: 100 },
   lint: { rules: { "unicorn/no-null": "off" } },
-  run: { tasks: { lint: "vp run codegen && vp check" } }
+  run: { tasks: { lint: "vp run codegen && effect-tsgo vp check" } }
 });
 ```
 
 The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai) and [Effect](https://github.com/Effect-TS/tsgo), so their updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
 
-Oxlint doesn't know Effect's rules by itself. `pnpm install` runs `effect-tsgo patch`, Effect's own setup, which replaces Oxlint and its type checker in `node_modules` with builds that do. It supports a few versions of them, so `pnpm install` fails when Vite+ brings one that Effect doesn't support yet: update Vite+ later in that case.
+Oxlint doesn't know Effect's rules by itself, so the `lint` task and the pre-commit hook start Vite+ through `effect-tsgo`, which brings an Oxlint that does. An editor and a plain `vp check` lint without those rules. A repository only needs `@effect/tsgo` in its root `package.json`.
 
 ## Commit hooks
 
