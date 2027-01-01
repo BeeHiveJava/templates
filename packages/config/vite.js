@@ -23,14 +23,10 @@ export const lint = {
     typeCheck: true
   },
   rules: {
-    // A method that an interface or a base class asks for may not need `this`
-    "class-methods-use-this": ["error", { ignoreClassesWithImplements: "all", ignoreOverrideMethods: true }],
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
-    "no-redeclare": "off",
-    // Flags of an API combine bit by bit, and typescript/no-unsafe-enum-assignment refuses the number any helper returns
-    "no-bitwise": "off"
+    "no-redeclare": "off"
   },
   overrides: [
     {
