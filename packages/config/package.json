@@ -13,9 +13,11 @@
     "ultracite": "8.4.3"
   },
   "devDependencies": {
+    "@effect/tsgo": "catalog:",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
+    "@effect/tsgo": ">=0.81.1",
     "vite-plus": ">=1.4.0"
   }
 }
