@@ -34,7 +34,9 @@ export default defineConfig({
 });
 ```
 
-The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai), so its updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
+The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai) and [Effect](https://github.com/Effect-TS/tsgo), so their updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
+
+Oxlint doesn't know Effect's rules by itself. `pnpm install` runs `effect-tsgo patch`, Effect's own setup, which replaces Oxlint and its type checker in `node_modules` with builds that do. It supports a few versions of them, so `pnpm install` fails when Vite+ brings one that Effect doesn't support yet: update Vite+ later in that case.
 
 ## Commit hooks
 

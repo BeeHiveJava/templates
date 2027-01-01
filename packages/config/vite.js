@@ -1,6 +1,7 @@
 /** @import { ViteUserConfig } from "vite-plus" */
 /** @import { OxlintConfig } from "vite-plus/lint" */
 
+import { strict as effect } from "@effect/tsgo/oxlint-presets";
 import oxfmt from "ultracite/oxfmt";
 import core from "ultracite/oxlint/core";
 import vitest from "ultracite/oxlint/vitest";
@@ -10,12 +11,12 @@ import vue from "ultracite/oxlint/vue";
 export const fmt = { ...oxfmt, printWidth: 160, trailingComma: "none" };
 
 /**
- * Ultracite's strict presets, set up as its own Vite+ setup does.
+ * Ultracite's strict presets, set up as its own Vite+ setup does, and Effect's.
  *
  * @type {OxlintConfig}
  */
 export const lint = {
-  extends: [core, vitest, vue],
+  extends: [core, vitest, vue, effect],
   env: core.env,
   ignorePatterns: core.ignorePatterns,
   options: {
@@ -26,7 +27,11 @@ export const lint = {
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
-    "no-redeclare": "off"
+    "no-redeclare": "off",
+    // Ultracite takes Effect.forEach for the one of an array, and refuses its second argument
+    "effecttsgo/all-of-map-to-for-each": "off",
+    // Much of Effect is marked unstable, and used on purpose
+    "effecttsgo/unstable-api-usage": "off"
   },
   overrides: [
     {
