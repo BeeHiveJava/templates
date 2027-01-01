@@ -2,7 +2,7 @@
   "name": "templates",
   "private": true,
   "scripts": {
-    "prepare": "vp config --no-agent && effect-tsgo patch --no-typescript --oxlint --tsrs"
+    "prepare": "vp config --no-agent"
   },
   "devDependencies": {
     "@beehivejava/config": "workspace:*",

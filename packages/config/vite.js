@@ -1,7 +1,7 @@
 /** @import { ViteUserConfig } from "vite-plus" */
 /** @import { OxlintConfig } from "vite-plus/lint" */
 
-import { strict as effect } from "@effect/tsgo/oxlint-presets";
+import { strict } from "@effect/tsgo/oxlint-presets";
 import oxfmt from "ultracite/oxfmt";
 import core from "ultracite/oxlint/core";
 import vitest from "ultracite/oxlint/vitest";
@@ -10,13 +10,27 @@ import vue from "ultracite/oxlint/vue";
 /** Ultracite's formatting, with wider lines and no trailing commas. */
 export const fmt = { ...oxfmt, printWidth: 160, trailingComma: "none" };
 
+const effect = {
+  ...strict,
+  rules: {
+    ...strict.rules,
+    // Ultracite takes Effect.forEach for the one of an array, and refuses its second argument
+    "effecttsgo/all-of-map-to-for-each": "off",
+    // Much of Effect is marked unstable, and used on purpose
+    "effecttsgo/unstable-api-usage": "off"
+  }
+};
+
+// Only the Oxlint that effect-tsgo starts knows Effect's rules, any other refuses the whole config (an editor, `vp check`)
+const effects = process.env.EFFECT_TSGO_OXLINT_BINDING ? [effect] : [];
+
 /**
  * Ultracite's strict presets, set up as its own Vite+ setup does, and Effect's.
  *
  * @type {OxlintConfig}
  */
 export const lint = {
-  extends: [core, vitest, vue, effect],
+  extends: [core, vitest, vue, ...effects],
   env: core.env,
   ignorePatterns: core.ignorePatterns,
   options: {
@@ -27,11 +41,7 @@ export const lint = {
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
-    "no-redeclare": "off",
-    // Ultracite takes Effect.forEach for the one of an array, and refuses its second argument
-    "effecttsgo/all-of-map-to-for-each": "off",
-    // Much of Effect is marked unstable, and used on purpose
-    "effecttsgo/unstable-api-usage": "off"
+    "no-redeclare": "off"
   },
   overrides: [
     {
@@ -47,12 +57,12 @@ export const lint = {
 
 /** @type {NonNullable<ViteUserConfig["staged"]>} */
 export const staged = {
-  "*": "vp check --fix"
+  "*": "effect-tsgo vp check --fix"
 };
 
 /** @type {NonNullable<NonNullable<ViteUserConfig["run"]>["tasks"]>} */
 export const tasks = {
-  lint: "vp check",
+  lint: "effect-tsgo vp check",
   test: "vp test",
   build: "vp run -F '!.' --cache build",
   dev: {

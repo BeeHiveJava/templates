@@ -29,5 +29,5 @@ jobs:
       - uses: voidzero-dev/setup-vp@v1.23.3
         with: { node-version: "26", run-install: false }
       - run: mkdir "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out" && TEMPLATE="$GITHUB_WORKSPACE" bash "$GITHUB_WORKSPACE/init.sh"
-      - run: vp check
+      - run: vp run lint
         working-directory: ${{ runner.temp }}/out
