@@ -27,7 +27,7 @@ const effect = {
     "effecttsgo/all-of-map-to-for-each": "off",
     // Much of Effect is marked unstable, and used on purpose
     "effecttsgo/unstable-api-usage": "off",
-    // The key of a service follows from its package, file and class, so no two are the same
+    // The key of a service is the name of its class, as set in tsconfig/base.json
     "effecttsgo/deterministic-keys": "error"
   }
 };
@@ -54,7 +54,12 @@ export const lint = {
     // TypeScript reports redeclarations, and a type and a value may share a name
     "no-redeclare": "off",
     // Takes the classes of Effect (Schema.Error) for a throw, and its fix breaks them by adding `new`
-    "unicorn/throw-new-error": "off"
+    "unicorn/throw-new-error": "off",
+    // A body that does not fit on one line has braces, also when it only returns
+    "arrow-body-style": "off",
+    // One import per module, with the types among the values
+    "import/consistent-type-specifier-style": "off",
+    "import/no-duplicates": ["error", { "prefer-inline": true }]
   },
   overrides: [
     {
