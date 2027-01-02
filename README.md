@@ -2,7 +2,7 @@
 
 Scaffolds a [Vite+](https://viteplus.dev) workspace, and holds what every scaffolded repository shares:
 
-- [`@beehivejava/config`](packages/config): the Vite+ config (format, lint, staged checks and tasks) and the TypeScript configs
+- [`@beehivejava/config`](packages/config): the Vite+ config (format, lint, staged checks and tasks), the TypeScript configs and what every Cloudflare Worker starts from
 - [`node.yaml`](.github/workflows/node.yaml): the CI workflow, running the `lint`, `test`, `build` and `deploy` tasks. `lint` checks formatting, lint and types, and `test` runs every test from the root with `vp test`. `build` and `deploy` run the script of that name in every package that has it, and do nothing when no package does. A repository in another organisation gets no secrets through `secrets: inherit`, so it passes them all as one: `secrets: { SECRETS: ${{ toJSON(secrets) }} }`
 - [`renovate.json`](.github/renovate.json): the Renovate preset
 
@@ -37,6 +37,21 @@ export default defineConfig({
 The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai) and [Effect](https://github.com/Effect-TS/tsgo), so their updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
 
 A rule belongs here when it holds for any repository. What follows from how one repository is set up or named stays in its own `vite.config.ts`.
+
+## Start a Worker
+
+`worker` holds what every Worker has in common: the compatibility date, the APIs of Node, no address on the internet, and its logs, traces and issues kept. What follows it replaces it:
+
+```ts
+import { worker } from "@beehivejava/config/cloudflare";
+import { defineConfig } from "cf/config";
+
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+  worker: { ...worker, name: "my-worker", entrypoint, env: {} }
+});
+```
 
 ## Tests
 
