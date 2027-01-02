@@ -3,7 +3,7 @@
 Scaffolds a [Vite+](https://viteplus.dev) workspace, and holds what every scaffolded repository shares:
 
 - [`@beehivejava/config`](packages/config): the Vite+ config (format, lint, staged checks and tasks) and the TypeScript configs
-- [`node.yaml`](.github/workflows/node.yaml): the CI workflow, running the `lint`, `test`, `build` and `deploy` tasks. `lint` checks formatting, lint and types, and `test` runs every test from the root with `vp test`. `build` runs the script of that name in every package that has it, and fails when no package does. A repository in another organisation gets no secrets through `secrets: inherit`, so it passes them all as one: `secrets: { SECRETS: ${{ toJSON(secrets) }} }`
+- [`node.yaml`](.github/workflows/node.yaml): the CI workflow, running the `lint`, `test`, `build` and `deploy` tasks. `lint` checks formatting, lint and types, and `test` runs every test from the root with `vp test`. `build` and `deploy` run the script of that name in every package that has it, and do nothing when no package does. A repository in another organisation gets no secrets through `secrets: inherit`, so it passes them all as one: `secrets: { SECRETS: ${{ toJSON(secrets) }} }`
 - [`renovate.json`](.github/renovate.json): the Renovate preset
 
 This repository is scaffolded the same way: everything except `.github`, `packages`, `scaffold` and this file is copied, then [`scaffold`](scaffold) is layered on top.
@@ -35,6 +35,12 @@ export default defineConfig({
 ```
 
 The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai) and [Effect](https://github.com/Effect-TS/tsgo), so their updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
+
+A rule belongs here when it holds for any repository. What follows from how one repository is set up or named stays in its own `vite.config.ts`.
+
+## Tests
+
+`vp test` runs every test in Node. A package with a `vitest.config.ts` of its own runs its tests by that instead.
 
 Oxlint doesn't know Effect's rules by itself, so the `lint` task and the pre-commit hook start Vite+ through `effect-tsgo`, which brings an Oxlint that does. An editor and a plain `vp check` lint without those rules. A repository only needs `@effect/tsgo` in its root `package.json`.
 

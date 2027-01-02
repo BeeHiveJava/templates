@@ -1,5 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { defineConfig, fmt, lint, staged, tasks } from "@beehivejava/config/vite";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 describe("defineConfig", () => {
   it("returns the shared config without overrides", () => {
@@ -26,8 +30,8 @@ describe("defineConfig", () => {
     });
 
     expect(config.lint?.rules?.["max-params"]).toStrictEqual(["error", { max: 2 }]);
-    expect(config.run?.tasks?.lint).toBe("vp run codegen && vp check");
-    expect(config.run?.tasks?.dev).toStrictEqual(tasks.dev);
+    expect(config.run?.tasks?.["lint"]).toBe("vp run codegen && vp check");
+    expect(config.run?.tasks?.["dev"]).toStrictEqual(tasks["dev"]);
   });
 
   it("adds what the shared config lacks", () => {
@@ -35,8 +39,8 @@ describe("defineConfig", () => {
       run: { tasks: { barrels: "vp run codegen" } }
     });
 
-    expect(config.run?.tasks?.barrels).toBe("vp run codegen");
-    expect(config.run?.tasks?.test).toBe(tasks.test);
+    expect(config.run?.tasks?.["barrels"]).toBe("vp run codegen");
+    expect(config.run?.tasks?.["test"]).toBe(tasks["test"]);
   });
 
   it("puts lint overrides after the shared ones", () => {
@@ -54,5 +58,23 @@ describe("defineConfig", () => {
     defineConfig({ fmt: { printWidth: 100 } });
 
     expect(fmt.printWidth).toBe(160);
+  });
+
+  it("runs the tests of a package with its own vitest.config.ts by that", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "config-"));
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(root);
+    onTestFinished(() => {
+      cwd.mockRestore();
+      rmSync(root, { recursive: true });
+    });
+    mkdirSync(path.join(root, "apps/web"), { recursive: true });
+    writeFileSync(path.join(root, "apps/web/vitest.config.ts"), "");
+
+    const config = defineConfig();
+
+    expect(config.test?.projects).toStrictEqual([
+      { extends: true, test: { name: "node", exclude: ["**/node_modules/**", "apps/web/**"] } },
+      "apps/web/vitest.config.ts"
+    ]);
   });
 });
