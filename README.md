@@ -36,6 +36,15 @@ export default defineConfig({
 
 The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai) and [Effect](https://github.com/Effect-TS/tsgo), so their updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
 
+One rule is our own. `exhaustive/no-tag-comparison` refuses `row.kind === "bee"`, and the same for a `_tag`, as whatever is added to the union later ends up in the other branch unnoticed. These don't compile until each member is handled:
+
+```ts
+const sounds: Record<Animal["kind"], string> = { bee: "buzz", bird: "tweet" };
+const sound = Animal.match(animal, { bee: () => "buzz", bird: () => "tweet" });
+```
+
+A `switch` is fine too, as the presets refuse one that misses a case.
+
 A rule belongs here when it holds for any repository. What follows from how one repository is set up or named stays in its own `vite.config.ts`.
 
 ## Start a Worker
