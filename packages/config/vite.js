@@ -98,6 +98,12 @@ export const tasks = {
   }
 };
 
+/** @type {NonNullable<ViteUserConfig["test"]>} */
+export const test = {
+  // What a test logs shows only when it fails
+  silent: "passed-only"
+};
+
 /**
  * Whether a value is an object literal, which is merged instead of replaced.
  *
@@ -152,7 +158,7 @@ const projects = () => {
  */
 export const defineConfig = (config = {}) => {
   const overrides = [...(lint.overrides ?? []), ...(config.lint?.overrides ?? [])];
-  const merged = merge({ fmt, lint, staged, run: { tasks }, ...projects() }, config);
+  const merged = merge(merge({ fmt, lint, staged, run: { tasks }, test }, projects()), config);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion, no-inline-comments -- a JSDoc cast: merging two configs yields a config
   return /** @type {ViteUserConfig} */ (merge(merged, { lint: { overrides } }));
 };
