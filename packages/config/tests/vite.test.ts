@@ -67,14 +67,14 @@ describe("defineConfig", () => {
       cwd.mockRestore();
       rmSync(root, { recursive: true });
     });
-    mkdirSync(path.join(root, "apps/hive"), { recursive: true });
-    writeFileSync(path.join(root, "apps/hive/vitest.config.ts"), "");
+    mkdirSync(path.join(root, "apps/web"), { recursive: true });
+    writeFileSync(path.join(root, "apps/web/vitest.config.ts"), "");
 
     const config = defineConfig();
 
     expect(config.test?.projects).toStrictEqual([
-      { extends: true, test: { name: "node", exclude: ["**/node_modules/**", "apps/hive/**"] } },
-      "apps/hive/vitest.config.ts"
+      { extends: true, test: { name: "node", exclude: ["**/node_modules/**", "apps/web/**"] } },
+      "apps/web/vitest.config.ts"
     ]);
   });
 });

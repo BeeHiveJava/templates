@@ -34,17 +34,13 @@ export default defineConfig({
 });
 ```
 
-The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai) and [Effect](https://github.com/Effect-TS/tsgo), so their updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met. It also holds our own rules:
+The lint rules are the strict presets of [Ultracite](https://www.ultracite.ai) and [Effect](https://github.com/Effect-TS/tsgo), so their updates bring new rules along. [`vite.js`](packages/config/vite.js) holds the few exceptions; add one only when a rule can't be met.
 
-- A Worker, a package named `@<scope>/<name>-worker`, is never imported.
-- Every error extends a `BaseError` of the repository, in a file `base-error.ts`. `Schema.TaggedError` and `Data.TaggedError` are refused.
-- The key of a service is its package, file and class: `@scope/package/folder/file/Class`.
-
-A rule belongs here, and not in a repository, unless it names something only that repository has.
+A rule belongs here when it holds for any repository. What follows from how one repository is set up or named stays in its own `vite.config.ts`.
 
 ## Tests
 
-`vp test` runs every test in Node. A package with a `vitest.config.ts` of its own runs its tests by that instead, such as a Worker in the runtime of Workers.
+`vp test` runs every test in Node. A package with a `vitest.config.ts` of its own runs its tests by that instead.
 
 Oxlint doesn't know Effect's rules by itself, so the `lint` task and the pre-commit hook start Vite+ through `effect-tsgo`, which brings an Oxlint that does. An editor and a plain `vp check` lint without those rules. A repository only needs `@effect/tsgo` in its root `package.json`.
 

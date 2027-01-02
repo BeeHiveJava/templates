@@ -15,7 +15,7 @@ export const fmt = {
   ...oxfmt,
   printWidth: 160,
   trailingComma: "none",
-  // A test writes it, and compares it to the letter
+  // Generated, as the lockfiles are
   ignorePatterns: [...(oxfmt.ignorePatterns ?? []), "**/openrpc.json"]
 };
 
@@ -53,15 +53,8 @@ export const lint = {
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
     "no-redeclare": "off",
-    "no-restricted-imports": [
-      "error",
-      { patterns: [{ group: ["@*/*-worker", "@*/*-worker/**"], message: "A Worker is never imported. Call it through its contract." }] }
-    ],
-    "no-restricted-properties": [
-      "error",
-      { object: "Schema", property: "TaggedError", message: "Extend the BaseError of this repository." },
-      { object: "Data", property: "TaggedError", message: "Extend the BaseError of this repository." }
-    ]
+    // Takes the classes of Effect (Schema.Error) for a throw, and its fix breaks them by adding `new`
+    "unicorn/throw-new-error": "off"
   },
   overrides: [
     {
@@ -70,13 +63,6 @@ export const lint = {
       rules: {
         // Vitest takes only a function or a class as a title, the rule asks for any import
         "vitest/prefer-describe-function-title": "off"
-      }
-    },
-    {
-      files: ["**/base-error.ts"],
-      rules: {
-        // Its fix puts `new` before Schema.Error, which breaks the class
-        "unicorn/throw-new-error": "off"
       }
     }
   ]
@@ -138,8 +124,8 @@ const merge = (base, override) => {
 };
 
 /**
- * A package with a `vitest.config.ts` runs its tests its own way, such as in
- * the runtime of Workers. All other tests run in Node.
+ * A package with a `vitest.config.ts` runs its tests its own way. All
+ * other tests run in Node.
  *
  * @returns {ViteUserConfig} The test projects, or nothing when no package has one.
  */
