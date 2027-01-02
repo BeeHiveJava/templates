@@ -21,6 +21,13 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "allowUnreachableCode": false,
-    "allowUnusedLabels": false
+    "allowUnusedLabels": false,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": false,
+        "keyPatterns": [{ "target": "service", "pattern": "identifier" }]
+      }
+    ]
   }
 }
