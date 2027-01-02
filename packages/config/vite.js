@@ -3,6 +3,7 @@
 
 import { globSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { strict } from "@effect/tsgo/oxlint-presets";
 import oxfmt from "ultracite/oxfmt";
@@ -42,6 +43,7 @@ const effects = process.env.EFFECT_TSGO_OXLINT_BINDING ? [effect] : [];
  */
 export const lint = {
   extends: [core, vitest, vue, ...effects],
+  jsPlugins: [fileURLToPath(import.meta.resolve("./lint/exhaustive.js"))],
   env: core.env,
   ignorePatterns: core.ignorePatterns,
   options: {
@@ -49,6 +51,8 @@ export const lint = {
     typeCheck: true
   },
   rules: {
+    // A member added to a union has to be handled everywhere, or it does not compile
+    "exhaustive/no-tag-comparison": "error",
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
