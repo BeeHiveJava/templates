@@ -40,7 +40,7 @@ A rule belongs here when it holds for any repository. What follows from how one 
 
 ## Tests
 
-`vp test` runs every test in Node. A package with a `vitest.config.ts` of its own runs its tests by that instead.
+`vp test` runs every test in Node. A package with a `vitest.config.ts` of its own runs its tests by that instead. What a test logs shows only when it fails.
 
 Oxlint doesn't know Effect's rules by itself, so the `lint` task and the pre-commit hook start Vite+ through `effect-tsgo`, which brings an Oxlint that does. An editor and a plain `vp check` lint without those rules. A repository only needs `@effect/tsgo` in its root `package.json`.
 

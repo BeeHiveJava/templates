@@ -2,12 +2,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { defineConfig, fmt, lint, staged, tasks } from "@beehivejava/config/vite";
+import { defineConfig, fmt, lint, staged, tasks, test } from "@beehivejava/config/vite";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 describe("defineConfig", () => {
   it("returns the shared config without overrides", () => {
-    expect(defineConfig()).toStrictEqual({ fmt, lint, staged, run: { tasks } });
+    expect(defineConfig()).toStrictEqual({ fmt, lint, staged, run: { tasks }, test });
   });
 
   it("merges plain objects key by key", () => {
@@ -72,6 +72,7 @@ describe("defineConfig", () => {
 
     const config = defineConfig();
 
+    expect(config.test?.silent).toBe("passed-only");
     expect(config.test?.projects).toStrictEqual([
       { extends: true, test: { name: "node", exclude: ["**/node_modules/**", "apps/web/**"] } },
       "apps/web/vitest.config.ts"
