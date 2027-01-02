@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "exports": {
+    "./cloudflare": {
+      "types": "./cloudflare.d.ts",
+      "default": "./cloudflare.js"
+    },
     "./tsconfig/*": "./tsconfig/*",
     "./vite": {
       "types": "./vite.d.ts",
