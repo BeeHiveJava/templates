@@ -1,6 +1,9 @@
 /** @import { ViteUserConfig } from "vite-plus" */
 /** @import { OxlintConfig } from "vite-plus/lint" */
 
+import { globSync } from "node:fs";
+import path from "node:path";
+
 import { strict } from "@effect/tsgo/oxlint-presets";
 import oxfmt from "ultracite/oxfmt";
 import core from "ultracite/oxlint/core";
@@ -8,7 +11,13 @@ import vitest from "ultracite/oxlint/vitest";
 import vue from "ultracite/oxlint/vue";
 
 /** Ultracite's formatting, with wider lines and no trailing commas. */
-export const fmt = { ...oxfmt, printWidth: 160, trailingComma: "none" };
+export const fmt = {
+  ...oxfmt,
+  printWidth: 160,
+  trailingComma: "none",
+  // A test writes it, and compares it to the letter
+  ignorePatterns: [...(oxfmt.ignorePatterns ?? []), "**/openrpc.json"]
+};
 
 const effect = {
   ...strict,
@@ -17,7 +26,9 @@ const effect = {
     // Ultracite takes Effect.forEach for the one of an array, and refuses its second argument
     "effecttsgo/all-of-map-to-for-each": "off",
     // Much of Effect is marked unstable, and used on purpose
-    "effecttsgo/unstable-api-usage": "off"
+    "effecttsgo/unstable-api-usage": "off",
+    // The key of a service follows from its package, file and class, so no two are the same
+    "effecttsgo/deterministic-keys": "error"
   }
 };
 
@@ -41,7 +52,16 @@ export const lint = {
     // A function that returns a promise is async, also without an await (typescript/promise-function-async)
     "require-await": "off",
     // TypeScript reports redeclarations, and a type and a value may share a name
-    "no-redeclare": "off"
+    "no-redeclare": "off",
+    "no-restricted-imports": [
+      "error",
+      { patterns: [{ group: ["@*/*-worker", "@*/*-worker/**"], message: "A Worker is never imported. Call it through its contract." }] }
+    ],
+    "no-restricted-properties": [
+      "error",
+      { object: "Schema", property: "TaggedError", message: "Extend the BaseError of this repository." },
+      { object: "Data", property: "TaggedError", message: "Extend the BaseError of this repository." }
+    ]
   },
   overrides: [
     {
@@ -50,6 +70,13 @@ export const lint = {
       rules: {
         // Vitest takes only a function or a class as a title, the rule asks for any import
         "vitest/prefer-describe-function-title": "off"
+      }
+    },
+    {
+      files: ["**/base-error.ts"],
+      rules: {
+        // Its fix puts `new` before Schema.Error, which breaks the class
+        "unicorn/throw-new-error": "off"
       }
     }
   ]
@@ -64,7 +91,7 @@ export const staged = {
 export const tasks = {
   lint: "effect-tsgo vp check",
   test: "vp test",
-  build: "vp run -F '!.' --cache build",
+  build: "vp run --if-present -F '!.' --cache build",
   dev: {
     command: "vp run -F '!.' --parallel dev",
     cache: false
@@ -75,7 +102,7 @@ export const tasks = {
     cache: false
   },
   deploy: {
-    command: "vp run build && vp run -F '!.' deploy",
+    command: "vp run build && vp run --if-present -F '!.' deploy",
     cache: false
   }
 };
@@ -111,6 +138,22 @@ const merge = (base, override) => {
 };
 
 /**
+ * A package with a `vitest.config.ts` runs its tests its own way, such as in
+ * the runtime of Workers. All other tests run in Node.
+ *
+ * @returns {ViteUserConfig} The test projects, or nothing when no package has one.
+ */
+const projects = () => {
+  const configs = globSync("*/**/vitest.config.ts", { exclude: ["**/node_modules"] });
+  if (configs.length === 0) {
+    return {};
+  }
+
+  const exclude = ["**/node_modules/**", ...configs.map((config) => `${path.dirname(config)}/**`)];
+  return { test: { projects: [{ extends: true, test: { name: "node", exclude } }, ...configs] } };
+};
+
+/**
  * The shared Vite+ config, extended.
  *
  * @param {ViteUserConfig} [config] - What a repository adds or replaces.
@@ -118,7 +161,7 @@ const merge = (base, override) => {
  */
 export const defineConfig = (config = {}) => {
   const overrides = [...(lint.overrides ?? []), ...(config.lint?.overrides ?? [])];
-  const merged = merge({ fmt, lint, staged, run: { tasks } }, config);
+  const merged = merge({ fmt, lint, staged, run: { tasks }, ...projects() }, config);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion, no-inline-comments -- a JSDoc cast: merging two configs yields a config
   return /** @type {ViteUserConfig} */ (merge(merged, { lint: { overrides } }));
 };
